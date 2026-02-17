@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ASP.NET imtahan Project</name>
+    </assembly>
+    <members>
+        <member name="T:ASP.NET_imtahan_Project.DTO.CreateCustomerDto">
+            <summary>
+            Müştəri yaratmaq üçün istifadə olunur
+            </summary>
+        </member>
+        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Name">
+            <summary>Müştərinin adı</summary>
+            <example>Abbas</example>
+        </member>
+        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Address">
+            <summary>
+            Ünvan
+            </summary>
+        </member>
+        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Email">
+            <summary>
+            Email
+            </summary>
+        </member>
+        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.PhoneNumber">
+            <summary>
+            Telefon nömrəsi
+            </summary>
+        </member>
+        <member name="T:ASP.NET_imtahan_Project.Migrations.AddAllChanges">
+            <inheritdoc />
+        </member>
+        <member name="M:ASP.NET_imtahan_Project.Migrations.AddAllChanges.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ASP.NET_imtahan_Project.Migrations.AddAllChanges.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ASP.NET_imtahan_Project.Migrations.AddAllChanges.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

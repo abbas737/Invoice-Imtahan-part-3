@@ -1,0 +1,14 @@
+﻿using ASP.NET_imtahan_Project.DTO;
+using ASP.NET_imtahan_Project.Common;
+
+namespace ASP.NET_imtahan_Project.Services.Interfaces;
+
+public interface ICustomerService
+{
+    Task<CustomerDto> AddCustomerAsync(CreateCustomerDto dto);
+    Task<CustomerDto?> GetCustomerByIdByIdAsync(Guid id);
+    Task<PagedResult<CustomerDto>> GetCustomersAsync(int page, int pageSize);
+    Task<CustomerDto?> UpdateCustomerAsync(Guid id, UpdateCustomerDto dto);
+    Task<bool> DeleteCustomerHardAsync(Guid id);
+    Task<bool> ArchiveCustomerAsync(Guid id);
+}

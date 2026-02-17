@@ -1,0 +1,6 @@
+@ASP.NET_imtahan_Project_HostAddress = http://localhost:5116
+
+GET {{ASP.NET_imtahan_Project_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
