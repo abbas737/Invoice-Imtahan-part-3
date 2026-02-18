@@ -35,15 +35,13 @@ public class InvoicesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<PagedResult<InvoiceDto>>>>
-     GetInvoices([FromQuery] int page = 1,
-                 [FromQuery] int pageSize = 10)
+    public async Task<ActionResult<ApiResponse<PagedResult<InvoiceDto>>>> GetInvoices(
+    [FromQuery] InvoiceFilterDto filter)
     {
-        var result = await _invoiceService.GetInvoicesAsync(page, pageSize);
-
-        return Ok(ApiResponse<PagedResult<InvoiceDto>>
-            .SuccessResponse(result));
+        var result = await _invoiceService.GetInvoicesAsync(filter);
+        return Ok(ApiResponse<PagedResult<InvoiceDto>>.SuccessResponse(result));
     }
+
 
 
     [HttpPut("{id}")]

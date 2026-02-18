@@ -20,17 +20,13 @@ public class CustomersController : ControllerBase
         var result = await _customerService.AddCustomerAsync(dto);
         return Ok(ApiResponse<CustomerDto>.SuccessResponse(result, "Customer created successfully"));
     }
-
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<PagedResult<CustomerDto>>>> GetCustomers(
-    [FromQuery] int page = 1,
-    [FromQuery] int pageSize = 10)
+    public async Task<ActionResult<ApiResponse<PagedResult<CustomerDto>>>> GetCustomers([FromQuery] CustomerFilterDto filter)
     {
-        var result = await _customerService.GetCustomersAsync(page, pageSize);
-
-        return Ok(ApiResponse<PagedResult<CustomerDto>>
-            .SuccessResponse(result));
+        var result = await _customerService.GetCustomersAsync(filter);
+        return Ok(ApiResponse<PagedResult<CustomerDto>>.SuccessResponse(result));
     }
+
 
 
 

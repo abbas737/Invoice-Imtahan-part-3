@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ASP.NET imtahan Project")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eb0a9fc510b154cdbe31fe609b2ebda0e10d4926")]
 [assembly: System.Reflection.AssemblyProductAttribute("ASP.NET imtahan Project")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ASP.NET imtahan Project")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

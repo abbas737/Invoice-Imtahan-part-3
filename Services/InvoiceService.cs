@@ -56,36 +56,56 @@ public class InvoiceService : IInvoiceService
         return _mapper.Map<InvoiceDto>(invoice);
     }
 
-    public async Task<PagedResult<InvoiceDto>> GetInvoicesAsync(
-      int page,
-      int pageSize)
+    public async Task<PagedResult<InvoiceDto>> GetInvoicesAsync(InvoiceFilterDto filter)
     {
-        // təhlükəsizlik
-        page = page < 1 ? 1 : page;
-        pageSize = pageSize < 1 ? 10 : pageSize;
-
         var query = _context.Invoices
-            .Where(i => i.DeletedAt == null)
-            .Include(i => i.Customer)
+            .Include(x => x.Rows) 
+            .Where(x => x.DeletedAt == null)
             .AsQueryable();
 
+        if (filter.CustomerId.HasValue)
+            query = query.Where(x => x.CustomerId == filter.CustomerId.Value);
+
+        if (filter.FromDate.HasValue)
+            query = query.Where(x => x.StartDate >= filter.FromDate.Value);
+
+        if (filter.ToDate.HasValue)
+            query = query.Where(x => x.EndDate <= filter.ToDate.Value);
+
+        if (!string.IsNullOrWhiteSpace(filter.SortBy))
+        {
+            bool descending = string.Equals(filter.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+
+            query = filter.SortBy.ToLower() switch
+            {
+                "startdate" => descending ? query.OrderByDescending(x => x.StartDate) : query.OrderBy(x => x.StartDate),
+                "enddate" => descending ? query.OrderByDescending(x => x.EndDate) : query.OrderBy(x => x.EndDate),
+                "totalsum" => descending ? query.OrderByDescending(x => x.TotalSum) : query.OrderBy(x => x.TotalSum),
+                "createdat" => descending ? query.OrderByDescending(x => x.CreatedAt) : query.OrderBy(x => x.CreatedAt),
+                _ => query.OrderByDescending(x => x.CreatedAt)
+            };
+        }
+        else
+        {
+            query = query.OrderByDescending(x => x.CreatedAt);
+        }
+
         var totalCount = await query.CountAsync();
+        var page = filter.Page <= 0 ? 1 : filter.Page;
+        var pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
         var invoices = await query
-            .OrderByDescending(i => i.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
 
         var mapped = _mapper.Map<List<InvoiceDto>>(invoices);
 
-        return PagedResult<InvoiceDto>.Create(
-            mapped,
-            page,
-            pageSize,
-            totalCount
-        );
+        return PagedResult<InvoiceDto>.Create(mapped, page, pageSize, totalCount);
     }
+
+
+
 
 
     public async Task<bool> UpdateInvoiceAsync(Guid id, UpdateInvoiceDto dto)
@@ -100,13 +120,13 @@ public class InvoiceService : IInvoiceService
         if (invoice.Status != InvoiceStatus.Created)
             return false;
 
-        // Invoice əsas sahələri update
+        
         invoice.StartDate = dto.StartDate;
         invoice.EndDate = dto.EndDate;
         invoice.Comment = dto.Comment;
         invoice.UpdatedAt = DateTimeOffset.UtcNow;
 
-        // ================= ROWS =================
+        
 
         foreach (var rowDto in dto.Rows)
         {
@@ -115,14 +135,14 @@ public class InvoiceService : IInvoiceService
 
             if (existingRow != null)
             {
-                // UPDATE
+                
                 existingRow.Service = rowDto.Service;
                 existingRow.Quantity = rowDto.Quantity;
                 existingRow.Amount = rowDto.Amount;
             }
             else
             {
-                // ADD NEW
+                
                 invoice.Rows.Add(new InvoiceRow
                 {
                     Id = Guid.NewGuid(),
@@ -134,7 +154,7 @@ public class InvoiceService : IInvoiceService
             }
         }
 
-        // Silinmiş row-ları tap
+        
         var dtoRowIds = dto.Rows.Select(r => r.Id).ToList();
 
         var rowsToRemove = invoice.Rows
@@ -146,7 +166,7 @@ public class InvoiceService : IInvoiceService
             _context.InvoiceRows.Remove(row);
         }
 
-        // TotalSum yenidən hesablanır
+       
         invoice.TotalSum = invoice.Rows.Sum(r => r.Quantity * r.Amount);
 
         await _context.SaveChangesAsync();

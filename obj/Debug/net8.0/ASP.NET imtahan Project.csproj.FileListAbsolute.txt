@@ -179,3 +179,4 @@ C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.pdb
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.genruntimeconfig.cache
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ref\ASP.NET imtahan Project.dll
+C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.sourcelink.json

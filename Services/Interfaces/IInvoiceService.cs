@@ -8,8 +8,7 @@ public interface IInvoiceService
 {
     Task<InvoiceDto> CreateInvoiceAsync(CreateInvoiceDto dto);
     Task<InvoiceDto?> GetInvoiceByIdByIdAsync(Guid id);
-    Task<PagedResult<InvoiceDto>> GetInvoicesAsync(int page, int pageSize);
-
+    Task<PagedResult<InvoiceDto>> GetInvoicesAsync(InvoiceFilterDto filter);
     Task<bool> UpdateInvoiceAsync(Guid id, UpdateInvoiceDto dto);
     Task<bool> DeleteInvoiceHardAsync(Guid id);
     Task<bool> ArchiveInvoiceAsync(Guid id);

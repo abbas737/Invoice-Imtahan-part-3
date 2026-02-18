@@ -39,31 +39,60 @@ public class CustomerService : ICustomerService
         return _mapper.Map<CustomerDto>(customer);
     }
 
-    public async Task<PagedResult<CustomerDto>> GetCustomersAsync(
-      int page,
-      int pageSize)
+    public async Task<PagedResult<CustomerDto>> GetCustomersAsync(CustomerFilterDto filter)
     {
-        var query = _context.Customers
-            .Where(c => c.DeletedAt == null)
-            .AsQueryable();
+        var query = _context.Customers.AsQueryable();
+
+       
+        if (!string.IsNullOrWhiteSpace(filter.Name))
+            query = query.Where(x => x.Name.Contains(filter.Name));
+
+        if (!string.IsNullOrWhiteSpace(filter.Email))
+            query = query.Where(x => x.Email.Contains(filter.Email));
+
+        if (filter.IsActive.HasValue)
+        {
+            query = filter.IsActive.Value
+                ? query.Where(x => x.DeletedAt == null)   
+                : query.Where(x => x.DeletedAt != null);  
+        }
+
+
+
+        if (!string.IsNullOrWhiteSpace(filter.SortBy))
+        {
+            bool descending = string.Equals(filter.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+
+            query = filter.SortBy.ToLower() switch
+            {
+                "name" => descending ? query.OrderByDescending(x => x.Name) : query.OrderBy(x => x.Name),
+                "email" => descending ? query.OrderByDescending(x => x.Email) : query.OrderBy(x => x.Email),
+                "createdat" => descending ? query.OrderByDescending(x => x.CreatedAt) : query.OrderBy(x => x.CreatedAt),
+                _ => query.OrderBy(x => x.Name)
+            };
+        }
+        else
+        {
+            // default ordering
+            query = query.OrderBy(x => x.Name);
+        }
 
         var totalCount = await query.CountAsync();
 
+        // 🔢 Pagination
+        var page = filter.Page <= 0 ? 1 : filter.Page;
+        var pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
+
         var customers = await query
-            .OrderBy(c => c.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
 
         var mapped = _mapper.Map<List<CustomerDto>>(customers);
 
-        return PagedResult<CustomerDto>.Create(
-            mapped,
-            page,
-            pageSize,
-            totalCount
-        );
+        return PagedResult<CustomerDto>.Create(mapped, page, pageSize, totalCount);
     }
+
 
 
     public async Task<CustomerDto?> UpdateCustomerAsync(Guid id, UpdateCustomerDto dto)

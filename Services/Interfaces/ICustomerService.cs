@@ -7,7 +7,7 @@ public interface ICustomerService
 {
     Task<CustomerDto> AddCustomerAsync(CreateCustomerDto dto);
     Task<CustomerDto?> GetCustomerByIdByIdAsync(Guid id);
-    Task<PagedResult<CustomerDto>> GetCustomersAsync(int page, int pageSize);
+    Task<PagedResult<CustomerDto>> GetCustomersAsync(CustomerFilterDto filter);
     Task<CustomerDto?> UpdateCustomerAsync(Guid id, UpdateCustomerDto dto);
     Task<bool> DeleteCustomerHardAsync(Guid id);
     Task<bool> ArchiveCustomerAsync(Guid id);
