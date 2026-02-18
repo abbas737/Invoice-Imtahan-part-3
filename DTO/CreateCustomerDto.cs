@@ -1,5 +1,4 @@
-﻿
-namespace ASP.NET_imtahan_Project.DTO;
+﻿namespace ASP.NET_imtahan_Project.DTO;
 
 /// <summary>
 /// Müştəri yaratmaq üçün istifadə olunur

@@ -18,21 +18,21 @@ public class InvoiceDbContext : IdentityDbContext<IdentityUser>
     {
         base.OnModelCreating(builder);
 
-        // Customer → Invoice (1-N)
+        // Customer 
         builder.Entity<Customer>()
             .HasMany(c => c.Invoices)
             .WithOne(i => i.Customer)
             .HasForeignKey(i => i.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Invoice → InvoiceRow (1-N)
+        // Invoice 
         builder.Entity<Invoice>()
             .HasMany(i => i.Rows)
             .WithOne(r => r.Invoice)
             .HasForeignKey(r => r.InvoiceId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // 🔥 Decimal precision düzəlişi
+       // InvoiceRow
         builder.Entity<InvoiceRow>()
             .Property(x => x.Quantity)
             .HasPrecision(18, 4);

@@ -73,13 +73,13 @@ public class CustomerService : ICustomerService
         }
         else
         {
-            // default ordering
+           
             query = query.OrderBy(x => x.Name);
         }
 
         var totalCount = await query.CountAsync();
 
-        // 🔢 Pagination
+        
         var page = filter.Page <= 0 ? 1 : filter.Page;
         var pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
