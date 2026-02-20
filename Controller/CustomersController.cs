@@ -1,7 +1,7 @@
-﻿using ASP.NET_imtahan_Project.DTO;
-using ASP.NET_imtahan_Project.Services.Interfaces;
+﻿using ASP.NET_imtahan_Project.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using ASP.NET_imtahan_Project.Common;
+using ASP.NET_imtahan_Project.DTO.Customers;
 
 [ApiController]
 [Route("api/[controller]")]

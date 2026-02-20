@@ -1,4 +1,4 @@
-﻿namespace ASP.NET_imtahan_Project.DTO;
+﻿namespace ASP.NET_imtahan_Project.DTO.Customers;
 
 public class CustomerDto
 {

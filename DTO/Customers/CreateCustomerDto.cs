@@ -1,4 +1,4 @@
-﻿namespace ASP.NET_imtahan_Project.DTO;
+﻿namespace ASP.NET_imtahan_Project.DTO.Customers;
 
 /// <summary>
 /// Müştəri yaratmaq üçün istifadə olunur
@@ -18,7 +18,7 @@ public class CreateCustomerDto
     /// <summary>
     /// Email
     /// </summary>
-    
+
     public string Email { get; set; } = string.Empty;
 
     /// <summary>

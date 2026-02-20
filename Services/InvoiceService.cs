@@ -1,6 +1,6 @@
 ﻿using ASP.NET_imtahan_Project.Common;
 using ASP.NET_imtahan_Project.Data;
-using ASP.NET_imtahan_Project.DTO;
+using ASP.NET_imtahan_Project.DTO.Invoices;
 using ASP.NET_imtahan_Project.Models;
 using ASP.NET_imtahan_Project.Services.Interfaces;
 using AutoMapper;

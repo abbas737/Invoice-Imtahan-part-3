@@ -1,4 +1,4 @@
-﻿namespace ASP.NET_imtahan_Project.DTO;
+﻿namespace ASP.NET_imtahan_Project.DTO.Invoices;
 
 public class InvoiceFilterDto
 {
@@ -7,7 +7,7 @@ public class InvoiceFilterDto
     public DateTime? ToDate { get; set; }
     public int Page { get; set; }
     public int PageSize { get; set; }
-    public string? SortBy { get; set; }  
-    public string? SortOrder { get; set; } 
+    public string? SortBy { get; set; }
+    public string? SortOrder { get; set; }
 }
 

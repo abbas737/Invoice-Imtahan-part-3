@@ -4,26 +4,26 @@
         <name>ASP.NET imtahan Project</name>
     </assembly>
     <members>
-        <member name="T:ASP.NET_imtahan_Project.DTO.CreateCustomerDto">
+        <member name="T:ASP.NET_imtahan_Project.DTO.Customers.CreateCustomerDto">
             <summary>
             Müştəri yaratmaq üçün istifadə olunur
             </summary>
         </member>
-        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Name">
+        <member name="P:ASP.NET_imtahan_Project.DTO.Customers.CreateCustomerDto.Name">
             <summary>Müştərinin adı</summary>
             <example>Abbas</example>
         </member>
-        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Address">
+        <member name="P:ASP.NET_imtahan_Project.DTO.Customers.CreateCustomerDto.Address">
             <summary>
             Ünvan
             </summary>
         </member>
-        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.Email">
+        <member name="P:ASP.NET_imtahan_Project.DTO.Customers.CreateCustomerDto.Email">
             <summary>
             Email
             </summary>
         </member>
-        <member name="P:ASP.NET_imtahan_Project.DTO.CreateCustomerDto.PhoneNumber">
+        <member name="P:ASP.NET_imtahan_Project.DTO.Customers.CreateCustomerDto.PhoneNumber">
             <summary>
             Telefon nömrəsi
             </summary>

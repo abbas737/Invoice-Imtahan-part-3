@@ -1,8 +1,10 @@
-﻿namespace ASP.NET_imtahan_Project.DTO;
+﻿using ASP.NET_imtahan_Project.DTO.InvoiceRows;
 
-public class UpdateInvoiceDto
+namespace ASP.NET_imtahan_Project.DTO.Invoices;
+
+public class CreateInvoiceDto
 {
-    public Guid Id { get; set; }
+    public Guid CustomerId { get; set; }
     public DateTimeOffset StartDate { get; set; }
     public DateTimeOffset EndDate { get; set; }
     public List<CreateInvoiceRowDto> Rows { get; set; } = new List<CreateInvoiceRowDto>();

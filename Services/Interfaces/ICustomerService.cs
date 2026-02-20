@@ -1,5 +1,5 @@
-﻿using ASP.NET_imtahan_Project.DTO;
-using ASP.NET_imtahan_Project.Common;
+﻿using ASP.NET_imtahan_Project.Common;
+using ASP.NET_imtahan_Project.DTO.Customers;
 
 namespace ASP.NET_imtahan_Project.Services.Interfaces;
 

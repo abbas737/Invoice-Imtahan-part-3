@@ -1,4 +1,6 @@
-﻿namespace ASP.NET_imtahan_Project.DTO;
+﻿using ASP.NET_imtahan_Project.DTO.InvoiceRows;
+
+namespace ASP.NET_imtahan_Project.DTO.Invoices;
 
 public class InvoiceDto
 {
