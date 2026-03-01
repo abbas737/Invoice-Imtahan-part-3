@@ -3,7 +3,11 @@
 public class Customer
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public string Name { get; set; } = null!;
+
+    public Guid UserId { get; set; }
+    public ApplicationUser User { get; set; } = null!;
+
+    public string Name { get; set; } = string.Empty;
     public string? Address { get; set; }
     public string Email { get; set; } = null!;
     public string? PhoneNumber { get; set; }

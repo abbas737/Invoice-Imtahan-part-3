@@ -2,85 +2,118 @@
 using ASP.NET_imtahan_Project.DTO.Invoices;
 using ASP.NET_imtahan_Project.Models;
 using ASP.NET_imtahan_Project.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
-namespace ASP.NET_imtahan_Project.Controller;
 
 [ApiController]
 [Route("api/[controller]")]
 public class InvoicesController : ControllerBase
 {
-    private readonly IInvoiceService _invoiceService;
+    private readonly IInvoiceService _service;
 
-    public InvoicesController(IInvoiceService invoiceService)
+    public InvoicesController(IInvoiceService service)
     {
-        _invoiceService = invoiceService;
+        _service = service;
     }
 
+    private Guid GetUserId()
+    {
+        return Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    }
+
+    // CREATE
     [HttpPost]
-    public async Task<ActionResult<ApiResponse<InvoiceDto>>> CreateInvoice([FromBody] CreateInvoiceDto dto)
+    public async Task<ActionResult<ApiResponse<InvoiceDto>>> Create([FromBody] CreateInvoiceDto dto)
     {
-        var result = await _invoiceService.CreateInvoiceAsync(dto);
-        return Ok(ApiResponse<InvoiceDto>.SuccessResponse(result, "Invoice created successfully"));
+        var result = await _service.CreateInvoiceAsync(dto, GetUserId());
+
+        return Ok(ApiResponse<InvoiceDto>
+            .SuccessResponse(result, "Invoice created successfully"));
     }
 
+    // GET BY ID
     [HttpGet("{id}")]
-    public async Task<ActionResult<ApiResponse<InvoiceDto>>> GetInvoiceById(Guid id)
+    public async Task<ActionResult<ApiResponse<InvoiceDto>>> GetById(Guid id)
     {
-        var result = await _invoiceService.GetInvoiceByIdByIdAsync(id);
+        var result = await _service.GetInvoiceByIdByIdAsync(id, GetUserId());
+
         if (result == null)
-            return NotFound(new ApiResponse<InvoiceDto> { Success = false, Message = "Invoice not found" });
+            return NotFound(ApiResponse<InvoiceDto>
+                .FailResponse("Invoice not found"));
 
-        return Ok(ApiResponse<InvoiceDto>.SuccessResponse(result));
+        return Ok(ApiResponse<InvoiceDto>
+            .SuccessResponse(result));
     }
 
+    // GET LIST (Pagination)
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<PagedResult<InvoiceDto>>>> GetInvoices(
-    [FromQuery] InvoiceFilterDto filter)
+    public async Task<ActionResult<ApiResponse<PagedResult<InvoiceDto>>>> GetList([FromQuery] InvoiceFilterDto filter)
     {
-        var result = await _invoiceService.GetInvoicesAsync(filter);
-        return Ok(ApiResponse<PagedResult<InvoiceDto>>.SuccessResponse(result));
+        var result = await _service.GetInvoicesAsync(filter, GetUserId());
+
+        return Ok(ApiResponse<PagedResult<InvoiceDto>>
+            .SuccessResponse(result));
     }
-
-
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateInvoice(Guid id, [FromBody] UpdateInvoiceDto dto)
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<string>>> Update(Guid id, UpdateInvoiceDto dto)
     {
-        var success = await _invoiceService.UpdateInvoiceAsync(id, dto);
-        if (!success)
-            return BadRequest(new ApiResponse<object> { Success = false, Message = "Cannot update invoice" });
+        var result = await _service.UpdateInvoiceAsync(id, dto, GetUserId());
 
-        return Ok();
+        if (!result)
+            return BadRequest(ApiResponse<string>
+                .FailResponse("Invoice cannot be updated"));
+
+        return Ok(ApiResponse<string>
+            .SuccessResponse("Invoice updated successfully"));
     }
 
-    [HttpDelete("{id}/hard")]
-    public async Task<IActionResult> DeleteInvoice(Guid id)
+    // HARD DELETE
+    [HttpDelete("{id}")]
+    public async Task<ActionResult<ApiResponse<string>>> HardDelete(Guid id)
     {
-        var success = await _invoiceService.DeleteInvoiceHardAsync(id);
-        if (!success)
-            return BadRequest(new ApiResponse<object> { Success = false, Message = "Cannot delete invoice" });
+        var result = await _service.DeleteInvoiceHardAsync(id, GetUserId());
 
-        return NoContent();
+        if (!result)
+            return BadRequest(ApiResponse<string>
+                .FailResponse("Invoice cannot be deleted"));
+
+        return Ok(ApiResponse<string>
+            .SuccessResponse("Invoice deleted successfully"));
     }
 
-    [HttpDelete("{id}/soft")]
-    public async Task<IActionResult> ArchiveInvoice(Guid id)
+    // ARCHIVE (Soft Delete)
+    [HttpPatch("{id}/archive")]
+    public async Task<ActionResult<ApiResponse<string>>> Archive(Guid id)
     {
-        var success = await _invoiceService.ArchiveInvoiceAsync(id);
-        if (!success)
-            return NotFound(new ApiResponse<object> { Success = false, Message = "Invoice not found" });
+        var result = await _service.ArchiveInvoiceAsync(id, GetUserId());
 
-        return NoContent();
+        if (!result)
+            return NotFound(ApiResponse<string>
+                .FailResponse("Invoice not found"));
+
+        return Ok(ApiResponse<string>
+            .SuccessResponse("Invoice archived successfully"));
     }
 
+    // CHANGE STATUS
     [HttpPatch("{id}/status")]
-    public async Task<IActionResult> ChangeInvoiceStatus(Guid id, [FromQuery] InvoiceStatus status)
+    public async Task<ActionResult<ApiResponse<string>>> ChangeStatus(Guid id, ChangeInvoiceStatusDto dto)
     {
-        var success = await _invoiceService.ChangeInvoiceStatusAsync(id, status);
-        if (!success)
-            return NotFound(new ApiResponse<object> { Success = false, Message = "Invoice not found" });
+        if (!Enum.TryParse<InvoiceStatus>(dto.Status, true, out var status))
+            return BadRequest(ApiResponse<string>
+                .FailResponse("Invalid invoice status"));
 
-        return NoContent();
+        var result = await _service.ChangeInvoiceStatusAsync(id, status, GetUserId());
+
+        if (!result)
+            return NotFound(ApiResponse<string>
+                .FailResponse("Invoice not found"));
+
+        return Ok(ApiResponse<string>
+            .SuccessResponse("Invoice status updated successfully"));
     }
 }

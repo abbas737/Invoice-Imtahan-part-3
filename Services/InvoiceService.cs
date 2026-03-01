@@ -13,16 +13,18 @@ public class InvoiceService : IInvoiceService
     private readonly InvoiceDbContext _context;
     private readonly IMapper _mapper;
 
-    public InvoiceService(InvoiceDbContext db, IMapper mapper)
+    public InvoiceService(InvoiceDbContext context, IMapper mapper)
     {
-        _context = db;
+        _context = context;
         _mapper = mapper;
     }
 
-    public async Task<InvoiceDto> CreateInvoiceAsync(CreateInvoiceDto dto)
+    public async Task<InvoiceDto> CreateInvoiceAsync(CreateInvoiceDto dto, Guid userId)
     {
         var invoice = _mapper.Map<Invoice>(dto);
 
+        invoice.UserId = userId; 
+        invoice.Status = InvoiceStatus.Created;
         invoice.CreatedAt = DateTimeOffset.UtcNow;
         invoice.UpdatedAt = DateTimeOffset.UtcNow;
 
@@ -33,34 +35,32 @@ public class InvoiceService : IInvoiceService
             Amount = r.Amount
         }).ToList();
 
-        invoice.TotalSum = invoice.Rows.Sum(r => r.Quantity * r.Amount);
+        invoice.TotalSum = invoice.Rows.Sum(r => r.Sum);
 
         _context.Invoices.Add(invoice);
         await _context.SaveChangesAsync();
 
-        var createdInvoice = await _context.Invoices
-            .Include(i => i.Rows)
-            .FirstOrDefaultAsync(i => i.Id == invoice.Id);
-
-        return _mapper.Map<InvoiceDto>(createdInvoice);
+        return _mapper.Map<InvoiceDto>(invoice);
     }
 
-
-     public async Task<InvoiceDto?> GetInvoiceByIdByIdAsync(Guid id)
+    public async Task<InvoiceDto?> GetInvoiceByIdByIdAsync(Guid id, Guid userId)
     {
         var invoice = await _context.Invoices
             .Include(i => i.Rows)
-            .FirstOrDefaultAsync(i => i.Id == id);
+            .FirstOrDefaultAsync(x => x.Id == id
+                                   && x.UserId == userId
+                                   && x.DeletedAt == null);
+
         if (invoice == null) return null;
 
         return _mapper.Map<InvoiceDto>(invoice);
     }
 
-    public async Task<PagedResult<InvoiceDto>> GetInvoicesAsync(InvoiceFilterDto filter)
+    public async Task<PagedResult<InvoiceDto>> GetInvoicesAsync(InvoiceFilterDto filter, Guid userId)
     {
         var query = _context.Invoices
-            .Include(x => x.Rows) 
-            .Where(x => x.DeletedAt == null)
+            .Include(x => x.Rows)
+            .Where(x => x.UserId == userId && x.DeletedAt == null)
             .AsQueryable();
 
         if (filter.CustomerId.HasValue)
@@ -91,6 +91,7 @@ public class InvoiceService : IInvoiceService
         }
 
         var totalCount = await query.CountAsync();
+
         var page = filter.Page <= 0 ? 1 : filter.Page;
         var pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
@@ -99,97 +100,63 @@ public class InvoiceService : IInvoiceService
             .Take(pageSize)
             .ToListAsync();
 
-        var mapped = _mapper.Map<List<InvoiceDto>>(invoices);
-
-        return PagedResult<InvoiceDto>.Create(mapped, page, pageSize, totalCount);
+        return PagedResult<InvoiceDto>.Create(
+            _mapper.Map<List<InvoiceDto>>(invoices),
+            page,
+            pageSize,
+            totalCount);
     }
 
-
-
-
-
-    public async Task<bool> UpdateInvoiceAsync(Guid id, UpdateInvoiceDto dto)
+    public async Task<bool> UpdateInvoiceAsync(Guid id, UpdateInvoiceDto dto, Guid userId)
     {
         var invoice = await _context.Invoices
             .Include(i => i.Rows)
-            .FirstOrDefaultAsync(i => i.Id == id);
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
 
-        if (invoice == null)
-            return false;
+        if (invoice is null) return false;
+        if (invoice.Status != InvoiceStatus.Created) return false;
 
-        if (invoice.Status != InvoiceStatus.Created)
-            return false;
-
-        
         invoice.StartDate = dto.StartDate;
         invoice.EndDate = dto.EndDate;
         invoice.Comment = dto.Comment;
         invoice.UpdatedAt = DateTimeOffset.UtcNow;
 
-        
+        invoice.Rows.Clear();
 
-        foreach (var rowDto in dto.Rows)
+        foreach (var row in dto.Rows)
         {
-            var existingRow = invoice.Rows
-                .FirstOrDefault(r => r.Id == rowDto.Id);
-
-            if (existingRow != null)
+            invoice.Rows.Add(new InvoiceRow
             {
-                
-                existingRow.Service = rowDto.Service;
-                existingRow.Quantity = rowDto.Quantity;
-                existingRow.Amount = rowDto.Amount;
-            }
-            else
-            {
-                
-                invoice.Rows.Add(new InvoiceRow
-                {
-                    Id = Guid.NewGuid(),
-                    InvoiceId = invoice.Id,
-                    Service = rowDto.Service,
-                    Quantity = rowDto.Quantity,
-                    Amount = rowDto.Amount
-                });
-            }
+                Service = row.Service,
+                Quantity = row.Quantity,
+                Amount = row.Amount
+            });
         }
 
-        
-        var dtoRowIds = dto.Rows.Select(r => r.Id).ToList();
-
-        var rowsToRemove = invoice.Rows
-            .Where(r => !dtoRowIds.Contains(r.Id))
-            .ToList();
-
-        foreach (var row in rowsToRemove)
-        {
-            _context.InvoiceRows.Remove(row);
-        }
-
-       
-        invoice.TotalSum = invoice.Rows.Sum(r => r.Quantity * r.Amount);
+        invoice.TotalSum = invoice.Rows.Sum(r => r.Sum);
 
         await _context.SaveChangesAsync();
-
         return true;
     }
 
-
-
-
-    public async Task<bool> DeleteInvoiceHardAsync(Guid id)
+    public async Task<bool> DeleteInvoiceHardAsync(Guid id, Guid userId)
     {
-        var invoice = await _context.Invoices.FindAsync(id);
-        if (invoice == null || invoice.Status != InvoiceStatus.Created) return false;
+        var invoice = await _context.Invoices
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+
+        if (invoice == null) return false;
+        if (invoice.Status != InvoiceStatus.Created) return false;
 
         _context.Invoices.Remove(invoice);
         await _context.SaveChangesAsync();
         return true;
     }
 
-    public async Task<bool> ArchiveInvoiceAsync(Guid id)
+    public async Task<bool> ArchiveInvoiceAsync(Guid id, Guid userId)
     {
-        var invoice = await _context.Invoices.FindAsync(id);
+        var invoice = await _context.Invoices
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+
         if (invoice == null) return false;
 
         invoice.DeletedAt = DateTimeOffset.UtcNow;
@@ -197,14 +164,19 @@ public class InvoiceService : IInvoiceService
         return true;
     }
 
-    public async Task<bool> ChangeInvoiceStatusAsync(Guid id, InvoiceStatus status)
+    public async Task<bool> ChangeInvoiceStatusAsync(Guid id, InvoiceStatus status, Guid userId)
     {
-        var invoice = await _context.Invoices.FindAsync(id);
+        var invoice = await _context.Invoices
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+
         if (invoice == null) return false;
 
         invoice.Status = status;
         invoice.UpdatedAt = DateTimeOffset.UtcNow;
+
         await _context.SaveChangesAsync();
         return true;
     }
+
+    
 }

@@ -20,4 +20,14 @@ public class ApiResponse<T>
 
         };
     }
+
+    public static ApiResponse<T> FailResponse(string message = "Operation failed")
+    {
+        return new ApiResponse<T>
+        {
+            Success = false,
+            Message = message,
+            Data = default
+        };
+    }
 }

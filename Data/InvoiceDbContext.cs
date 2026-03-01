@@ -5,14 +5,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ASP.NET_imtahan_Project.Data;
 
-public class InvoiceDbContext : IdentityDbContext<IdentityUser>
+public class InvoiceDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public InvoiceDbContext(DbContextOptions<InvoiceDbContext> options)
-        : base(options) { }
+         : base(options) { }
 
+    public DbSet<ApplicationUser> applicationUsers => Set<ApplicationUser>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceRow> InvoiceRows => Set<InvoiceRow>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -32,7 +35,7 @@ public class InvoiceDbContext : IdentityDbContext<IdentityUser>
             .HasForeignKey(r => r.InvoiceId)
             .OnDelete(DeleteBehavior.Cascade);
 
-       // InvoiceRow
+        // InvoiceRow
         builder.Entity<InvoiceRow>()
             .Property(x => x.Quantity)
             .HasPrecision(18, 4);
@@ -46,6 +49,26 @@ public class InvoiceDbContext : IdentityDbContext<IdentityUser>
             .HasPrecision(18, 2);
 
         builder.Entity<InvoiceRow>()
-       .Ignore(r => r.Sum);
+            .Ignore(r => r.Sum);
+
+        // User
+        builder.Entity<Customer>()
+       .HasOne(c => c.User)
+       .WithMany(u => u.Customers)
+       .HasForeignKey(c => c.UserId)
+       .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Invoice>()
+            .HasOne(i => i.User)
+            .WithMany(u => u.Invoices)
+            .HasForeignKey(i => i.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Refresh Token
+        builder.Entity<RefreshToken>()
+            .HasOne(r => r.User)
+            .WithMany(u => u.RefreshTokens)
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

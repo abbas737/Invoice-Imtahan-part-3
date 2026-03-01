@@ -164,6 +164,7 @@ C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.csproj.CoreCompileInputs.cache
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.sourcelink.json
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\staticwebassets\msbuild.ASP.NET imtahan Project.Microsoft.AspNetCore.StaticWebAssets.props
@@ -179,4 +180,3 @@ C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.pdb
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.genruntimeconfig.cache
 C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ref\ASP.NET imtahan Project.dll
-C:\Users\vuqar\source\repos\APS.NET 01\ASP.NET imtahan Project\obj\Debug\net8.0\ASP.NET imtahan Project.sourcelink.json

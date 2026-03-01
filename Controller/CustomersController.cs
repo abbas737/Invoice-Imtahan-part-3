@@ -15,15 +15,15 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ApiResponse<CustomerDto>>> AddCustomer([FromBody] CreateCustomerDto dto)
+    public async Task<ActionResult<ApiResponse<CustomerDto>>> AddCustomer([FromBody] CreateCustomerDto dto, Guid userId)
     {
-        var result = await _customerService.AddCustomerAsync(dto);
+        var result = await _customerService.AddCustomerAsync(dto, userId);
         return Ok(ApiResponse<CustomerDto>.SuccessResponse(result, "Customer created successfully"));
     }
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<PagedResult<CustomerDto>>>> GetCustomers([FromQuery] CustomerFilterDto filter)
+    public async Task<ActionResult<ApiResponse<PagedResult<CustomerDto>>>> GetCustomers([FromQuery] CustomerFilterDto filter, Guid userId)
     {
-        var result = await _customerService.GetCustomersAsync(filter);
+        var result = await _customerService.GetCustomersAsync(filter, userId);
         return Ok(ApiResponse<PagedResult<CustomerDto>>.SuccessResponse(result));
     }
 
@@ -31,9 +31,9 @@ public class CustomersController : ControllerBase
 
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<ApiResponse<CustomerDto>>> GetCustomerById(Guid id)
+    public async Task<ActionResult<ApiResponse<CustomerDto>>> GetCustomerById(Guid id, Guid userId)
     {
-        var result = await _customerService.GetCustomerByIdByIdAsync(id);
+        var result = await _customerService.GetCustomerByIdByIdAsync(id, userId);
         if (result == null)
             return NotFound(new ApiResponse<CustomerDto> { Success = false, Message = "Customer not found" });
 
@@ -45,9 +45,9 @@ public class CustomersController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<ApiResponse<CustomerDto>>> UpdateCustomer(
     Guid id,
-    [FromBody] UpdateCustomerDto dto)
+    [FromBody] UpdateCustomerDto dto, Guid userId)
     {
-        var success = await _customerService.UpdateCustomerAsync(id, dto);
+        var success = await _customerService.UpdateCustomerAsync(id, dto, userId);
 
         if (success is null)
             return NotFound(new ApiResponse<CustomerDto>
@@ -65,17 +65,17 @@ public class CustomersController : ControllerBase
 
 
     [HttpDelete("{id}/hard")]
-    public async Task<IActionResult> DeleteCustomer(Guid id)
+    public async Task<IActionResult> DeleteCustomer(Guid id, Guid userId)
     {
-        var success = await _customerService.DeleteCustomerHardAsync(id);
+        var success = await _customerService.DeleteCustomerHardAsync(id, userId);
         if (!success) return BadRequest(new ApiResponse<object> { Success = false, Message = "Cannot delete customer" });
         return NoContent();
     }
 
     [HttpDelete("{id}/soft")]
-    public async Task<IActionResult> ArchiveCustomer(Guid id)
+    public async Task<IActionResult> ArchiveCustomer(Guid id, Guid userId)
     {
-        var success = await _customerService.ArchiveCustomerAsync(id);
+        var success = await _customerService.ArchiveCustomerAsync(id, userId);
         if (!success) return NotFound(new ApiResponse<object> { Success = false, Message = "Customer not found" });
         return NoContent();
     }
