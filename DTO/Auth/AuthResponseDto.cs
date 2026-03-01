@@ -1,6 +1,5 @@
 ﻿namespace ASP.NET_imtahan_Project.DTO.Users;
 
-// DTO for auth response
 public class AuthResponseDto
 {
     public Guid Id { get; set; }                     

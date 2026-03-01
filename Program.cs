@@ -3,9 +3,6 @@
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================================
-// Services Registration
-// ================================
 builder.Services.AddSwagger()
                 .AddInvoiceDbContext(builder.Configuration)
                 .AddIdentityAndDb(builder.Configuration)
@@ -15,9 +12,6 @@ builder.Services.AddSwagger()
 
 var app = builder.Build();
 
-// ================================
-// Pipeline / Middleware
-// ================================
 app.UseInvoicePipeline();
 
 app.Run();

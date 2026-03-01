@@ -23,7 +23,7 @@ public class InvoicesController : ControllerBase
         return Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     }
 
-    // CREATE
+
     [HttpPost]
     public async Task<ActionResult<ApiResponse<InvoiceDto>>> Create([FromBody] CreateInvoiceDto dto)
     {
@@ -33,7 +33,6 @@ public class InvoicesController : ControllerBase
             .SuccessResponse(result, "Invoice created successfully"));
     }
 
-    // GET BY ID
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponse<InvoiceDto>>> GetById(Guid id)
     {
@@ -47,7 +46,7 @@ public class InvoicesController : ControllerBase
             .SuccessResponse(result));
     }
 
-    // GET LIST (Pagination)
+
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<InvoiceDto>>>> GetList([FromQuery] InvoiceFilterDto filter)
     {
@@ -71,7 +70,7 @@ public class InvoicesController : ControllerBase
             .SuccessResponse("Invoice updated successfully"));
     }
 
-    // HARD DELETE
+
     [HttpDelete("{id}")]
     public async Task<ActionResult<ApiResponse<string>>> HardDelete(Guid id)
     {
@@ -85,7 +84,6 @@ public class InvoicesController : ControllerBase
             .SuccessResponse("Invoice deleted successfully"));
     }
 
-    // ARCHIVE (Soft Delete)
     [HttpPatch("{id}/archive")]
     public async Task<ActionResult<ApiResponse<string>>> Archive(Guid id)
     {
@@ -99,7 +97,6 @@ public class InvoicesController : ControllerBase
             .SuccessResponse("Invoice archived successfully"));
     }
 
-    // CHANGE STATUS
     [HttpPatch("{id}/status")]
     public async Task<ActionResult<ApiResponse<string>>> ChangeStatus(Guid id, ChangeInvoiceStatusDto dto)
     {

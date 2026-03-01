@@ -23,7 +23,7 @@ public class CustomerService : ICustomerService
     {
         var customer = _mapper.Map<Customer>(dto);
 
-        customer.UserId = userId; // 🔥 VACİB
+        customer.UserId = userId; 
         customer.CreatedAt = DateTimeOffset.UtcNow;
         customer.UpdatedAt = DateTimeOffset.UtcNow;
 
@@ -94,7 +94,7 @@ public class CustomerService : ICustomerService
 
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<CustomerDto>(customer); // 🔥 FIX
+        return _mapper.Map<CustomerDto>(customer); 
     }
 
     public async Task<bool> DeleteCustomerHardAsync(Guid id, Guid userId)

@@ -63,10 +63,8 @@ public class AuthService : IAuthService
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        // İstifadəçinin rollarını al
         var roles = await _userManager.GetRolesAsync(user);
 
-        // Claim-lər
         var claims = new List<Claim>
     {
         new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -80,7 +78,6 @@ public class AuthService : IAuthService
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
-        // JWT token yarat
         var token = new JwtSecurityToken(
             issuer: issuer,
             audience: audience,
@@ -91,7 +88,6 @@ public class AuthService : IAuthService
 
         var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
-        // Refresh token yarat (sənin async method-un)
         var (refreshTokenEntity, refreshTokenString) = await CreateRefreshTokenJwtAsync(user.Id, refreshTokenExpirationDays);
 
         return new AuthResponseDto
@@ -114,7 +110,7 @@ public class AuthService : IAuthService
         var issuer = jwtSettings["Issuer"];
         var audience = jwtSettings["Audience"];
 
-        var jti = Guid.NewGuid().ToString("N"); // unique identifier
+        var jti = Guid.NewGuid().ToString("N"); 
         var expiresAt = DateTime.UtcNow.AddDays(expirationDays);
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(refreshSecretKey!));
@@ -161,7 +157,6 @@ public class AuthService : IAuthService
         if (existingToken == null || !existingToken.IsActive)
             throw new SecurityTokenException("Invalid refresh token");
 
-        // revoke old token
         existingToken.RevokedAt = DateTimeOffset.UtcNow;
 
         return await GenerateTokenAsync(existingToken.User);
@@ -179,7 +174,7 @@ public class AuthService : IAuthService
 
         return await GenerateTokenAsync(user);
     }
-    // Profile update (email və password xaric)
+
     public async Task<AuthResponseDto> UpdateProfileAsync(string email, UpdateProfileDto dto)
     {
         var user = await _userManager.FindByEmailAsync(email);

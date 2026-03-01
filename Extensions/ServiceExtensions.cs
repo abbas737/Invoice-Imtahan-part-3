@@ -19,9 +19,8 @@ namespace ASP.NET_imtahan_Project.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    // ================================
+
     // Swagger
-    // ================================
     public static IServiceCollection AddSwagger(
         this IServiceCollection services)
     {
@@ -38,14 +37,13 @@ public static class ServiceCollectionExtensions
                     Description = "Full CRUD API for Invoice Management System"
                 });
 
-            // XML comments
             var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 
             if (File.Exists(xmlPath))
                 options.IncludeXmlComments(xmlPath);
 
-            // JWT Support
+            // JWT 
             options.AddSecurityDefinition("Bearer",
                 new OpenApiSecurityScheme
                 {
@@ -80,9 +78,8 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
+
     // DbContext
-    // ================================
     public static IServiceCollection AddInvoiceDbContext(
      this IServiceCollection services,
      IConfiguration configuration)
@@ -96,9 +93,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
     // Identity
-    // ================================
     public static IServiceCollection AddIdentityAndDb(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -122,9 +117,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
     // JWT + Authorization Policies
-    // ================================
     public static IServiceCollection AddJwtAuthenticationAndAuthorization(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -177,9 +170,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
     // CORS
-    // ================================
     public static IServiceCollection AddCorsPolicy(
         this IServiceCollection services)
     {
@@ -200,9 +191,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
     // FluentValidation
-    // ================================
     public static IServiceCollection AddFluentValidation(
         this IServiceCollection services)
     {
@@ -212,9 +201,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // ================================
     // AutoMapper + Services
-    // ================================
     public static IServiceCollection AddAutoMapperAndOtherDI(
      this IServiceCollection services)
     {
@@ -222,7 +209,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<ICustomerService, CustomerService>(); // <- əlavə edildi
+        services.AddScoped<ICustomerService, CustomerService>(); 
 
         return services;
     }

@@ -39,10 +39,8 @@ public class InvoiceExceptionMiddleware
         }
         catch (Exception ex)
         {
-            // Exception-u log et
             _logger.LogError(ex, "Unhandled exception occurred while processing request");
 
-            // Client-a 500 qaytar
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
             context.Response.ContentType = "application/json";
 
@@ -50,7 +48,7 @@ public class InvoiceExceptionMiddleware
                 JsonSerializer.Serialize(new
                 {
                     message = "Internal Server Error",
-                    detail = ex.Message // optional: development zamanı exception mesajını da göstərmək olar
+                    detail = ex.Message 
                 })
             );
         }
